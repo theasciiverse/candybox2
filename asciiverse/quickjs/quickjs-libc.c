@@ -2757,6 +2757,26 @@ static int handle_posted_message(JSRuntime *rt, JSContext *ctx,
 #define JS_OS_POLL_SIGNALS     (1 << 2)
 
 #if defined(_WIN32)
+/* Asciiverse: true when a console input handle holds a character to read,
+   after dropping the events in front of it that hold none; true for any
+   handle that is not a console (a pipe, a file) */
+static BOOL console_has_chars(HANDLE h)
+{
+    DWORD mode, n;
+    INPUT_RECORD rec;
+
+    if (!GetConsoleMode(h, &mode))
+        return TRUE;
+    while (PeekConsoleInputW(h, &rec, 1, &n) && n == 1) {
+        if (rec.EventType == KEY_EVENT && rec.Event.KeyEvent.bKeyDown &&
+            rec.Event.KeyEvent.uChar.UnicodeChar != 0)
+            return TRUE;
+        if (!ReadConsoleInputW(h, &rec, 1, &n))
+            break;
+    }
+    return FALSE;
+}
+
 static int js_os_poll_internal(JSContext *ctx, int timeout_ms, int flags)
 {
     JSRuntime *rt = JS_GetRuntime(ctx);
@@ -2805,6 +2825,12 @@ static int js_os_poll_internal(JSContext *ctx, int timeout_ms, int flags)
         if (min_delay != -1)
             timeout = min_delay;
         ret = WaitForMultipleObjects(count, handles, FALSE, timeout);
+        /* Asciiverse: a console's input handle is also signalled by events
+           that carry no characters (focus, resize, mouse, key releases);
+           read() would then block until a key is pressed and stop every
+           timer, so drop those and call the handler only for characters */
+        if (ret < (DWORD)count && !console_has_chars(handles[ret]))
+            return 0;
         if (ret < (DWORD)count) {
             list_for_each(el, &ts->os_rw_handlers) {
                 rh = list_entry(el, JSOSRWHandler, link);

@@ -56,10 +56,13 @@ stderr when it is not the terminal) and the game goes on.
 - `asciiverse/quickjs/`: QuickJS-ng 0.17.0, the engine, its standard
   library and `qjsc`, from the `v0.17.0` tag (archive sha256
   `559bc4c420475e55c7ab4510adbc562f55d7524d75e8e89d79ce4bb02f5687d9`),
-  MIT. One change, in `quickjs-libc.c`: a signal interrupting `poll()`
+  MIT. Two changes, in `quickjs-libc.c`. A signal interrupting `poll()`
   (EINTR) no longer ends the event loop. It did, before the signal's
   handler could run, so Ctrl+C quit without saving or restoring the
-  terminal and resizing the terminal (SIGWINCH) quit the game.
+  terminal and resizing the terminal (SIGWINCH) quit the game. And on
+  Windows a console event that holds no character (a resize, a focus
+  change) no longer leaves the event loop waiting for a key press, which
+  kept the game from drawing until one came.
 - `asciiverse/COPYING`: the GPL version 3 text (gnu.org), which the
   repository names but does not include.
 
