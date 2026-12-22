@@ -81,3 +81,11 @@ CC BY-SA 3.0, credited by the `@author` line of each file in `ascii/`;
 without an author "isn't original enough to be copyrighted"). The
 translations are part of the game's text. QuickJS-ng ships its licence as
 `QUICKJS-LICENSE`.
+
+## Windows ARM64
+
+- 1.2.3+20260604-av.6 adds a native Windows ARM64 build (aarch64-pc-windows-gnu),
+  cross-built like the x64 one, with llvm-mingw 20261202 (pinned by
+  sha256) in place of apt's MinGW-w64; no source change.
+- macOS archives in 1.2.3+20260604-av.6 are carried over unchanged from 1.2.3+20260604-av.5 (Mac
+  runners oversubscribed; no Mac-side change).
