@@ -29,9 +29,12 @@ $(B)/code/gen/genAscii.ts $(B)/code/gen/genText.ts: $(wildcard ascii/*/* ascii/*
 	cd pythonScripts && PYTHONUTF8=1 python3 genAscii.py && PYTHONUTF8=1 python3 genText.py
 	cp code/gen/genAscii.ts code/gen/genText.ts $(B)/code/gen/
 
-# upstream's own command (.github/workflows/deploy.yml)
+# upstream's own command (.github/workflows/deploy.yml). TypeScript joins
+# the files in the order given, so the shell's globs must sort the same
+# everywhere: byte order (LC_ALL=C), as on Linux. macOS's bash sorts by
+# the locale (case-insensitive), and that order broke the game at start.
 $(B)/candybox2_compiled.js: $(B)/code/gen/genAscii.ts $(wildcard code/main/*.ts code/arena/*/*.ts libs/*.ts)
-	npx --yes --package typescript@1.7.5 -- tsc ./libs/*.ts ./code/main/*.ts ./code/gen/*.ts ./code/arena/*/*.ts --out $@ --target ES5
+	LC_ALL=C; export LC_ALL; npx --yes --package typescript@1.7.5 -- tsc ./libs/*.ts ./code/main/*.ts ./code/gen/*.ts ./code/arena/*/*.ts --out $@ --target ES5
 
 $(B)/candybox2.mjs: $(B)/candybox2_compiled.js tty/prelude.js tty/browser.js tty/terminal.js tty/main.js
 	( cat tty/prelude.js tty/browser.js tty/terminal.js tty/main.js; \
