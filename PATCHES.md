@@ -47,6 +47,10 @@ That makes a cell-exact terminal version possible:
   TypeScript 1.7.5 as in `.github/workflows/deploy.yml`), joined with
   `tty/` into one ES module and compiled by QuickJS-ng's `qjsc` into a C
   program: one native binary of about 5 MB that needs nothing to run.
+  QuickJS is compiled with `-fwrapv`, as QuickJS-ng's own build does: it
+  relies on signed overflow wrapping, and without the flag macOS's clang
+  built an engine that stopped at start ("cannot read property 'NONE' of
+  undefined").
 
 As in a browser, an error in one of the game's callbacks is logged (to
 stderr when it is not the terminal) and the game goes on.

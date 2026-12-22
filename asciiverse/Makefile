@@ -18,7 +18,8 @@ EXE ?=
 
 Q := asciiverse/quickjs
 QSRC := $(Q)/quickjs.c $(Q)/libregexp.c $(Q)/libunicode.c $(Q)/dtoa.c $(Q)/quickjs-libc.c
-QDEFS := -D_GNU_SOURCE -DCONFIG_VERSION=\"0.17.0\"
+# -fwrapv: QuickJS relies on signed overflow wrapping, as its own build says
+QDEFS := -D_GNU_SOURCE -DCONFIG_VERSION=\"0.17.0\" -fwrapv
 B := build
 
 all: out/candybox2$(EXE)
